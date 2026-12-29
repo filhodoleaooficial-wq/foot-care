@@ -241,10 +241,10 @@ const ProductModal = ({ open, onOpenChange, appId, userId, onProductCreated, exi
           {sections.length > 0 && (
             <div className="space-y-2">
               <Label>Seção na Home</Label>
-              <Select value={sectionId} onValueChange={setSectionId}>
+              <Select value={sectionId || "__none"} onValueChange={(v) => setSectionId(v === "__none" ? "" : v)}>
                 <SelectTrigger><SelectValue placeholder="Selecione uma seção" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Nenhuma</SelectItem>
+                  <SelectItem value="__none">Nenhuma</SelectItem>
                   {sections.map((s) => (
                     <SelectItem key={s.id} value={s.id}>{s.title}</SelectItem>
                   ))}

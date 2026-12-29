@@ -19,6 +19,8 @@ import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard";
 import AppCreation from "./pages/AppCreation";
 import ProductsManagement from "./pages/ProductsManagement";
+import ProductsPage from "./pages/ProductsPage";
+import BannersPage from "./pages/BannersPage";
 import ModulesManagement from "./pages/ModulesManagement";
 import SectionsManagement from "./pages/SectionsManagement";
 import WhatsAppPage from "./pages/WhatsAppPage";
@@ -99,6 +101,8 @@ const App = () => (
             <Route path="/admin/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/admin/create-app" element={<ProtectedRoute><AppCreation /></ProtectedRoute>} />
             <Route path="/admin/app/:appId/products" element={<ProtectedRoute><ProductsManagement /></ProtectedRoute>} />
+            <Route path="/admin/products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
+            <Route path="/admin/banners" element={<ProtectedRoute><BannersPage /></ProtectedRoute>} />
             <Route path="/admin/product/:productId/modules" element={<ProtectedRoute><ModulesManagement /></ProtectedRoute>} />
             <Route path="/admin/app/:appId/sections" element={<ProtectedRoute><SectionsManagement /></ProtectedRoute>} />
             <Route path="/admin/whatsapp" element={<ProtectedRoute><WhatsAppPage /></ProtectedRoute>} />

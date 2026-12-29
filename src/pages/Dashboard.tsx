@@ -152,8 +152,8 @@ const Dashboard = () => {
         <nav className="mt-4 space-y-1 px-3">
           {[
             { icon: LayoutDashboard, label: "Meus Apps", href: "/admin/dashboard", count: sidebarCounts.apps },
-            { icon: ShoppingBag, label: "Produtos", href: "/admin/dashboard", count: sidebarCounts.products },
-            { icon: ImageIcon, label: "Banners", href: "/admin/dashboard#banners", count: sidebarCounts.banners },
+            { icon: ShoppingBag, label: "Produtos", href: "/admin/products", count: sidebarCounts.products },
+            { icon: ImageIcon, label: "Banners", href: "/admin/banners", count: sidebarCounts.banners },
             { icon: FileText, label: "Blog", href: "/admin/blog" },
             { icon: BookOpen, label: "Comunidade", href: "/admin/community" },
             { icon: HelpCircle, label: "Quiz", href: "/admin/quiz" },
