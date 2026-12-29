@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual do Administrador — PéSaúde</title>
+<style>
+  :root {
+    --primary: #FF4B8B;
+    --primary-dark: #e03a77;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --code-bg: #f3f4f6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .topbar .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .topbar .brand .badge {
+    background: rgba(255,255,255,.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .topbar nav a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    margin-left: 18px;
+    opacity: .9;
+  }
+  .topbar nav a:hover { opacity: 1; text-decoration: underline; }
+
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; }
+
+  /* Sidebar TOC */
+  .toc {
+    width: 260px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding: 24px 16px;
+    border-right: 1px solid var(--border);
+    background: var(--card);
+  }
+  .toc h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 12px; }
+  .toc a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 2px;
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover { background: #f9fafb; color: var(--text); }
+  .toc a.active { color: var(--primary); border-left-color: var(--primary); background: #fdf0f5; font-weight: 600; }
+  .toc .search {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .toc .search:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+  /* Content */
+  main { flex: 1; padding: 32px 40px 80px; min-width: 0; }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .hero h1 { font-size: 30px; margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 16px; max-width: 640px; }
+  .hero .meta { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero .meta span {
+    background: #fdf0f5;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    scroll-margin-top: 80px;
+  }
+  section h2 {
+    font-size: 22px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fdf0f5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  section h2 .num {
+    background: var(--primary);
+    color: #fff;
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  section h3 { font-size: 17px; margin: 20px 0 8px; color: var(--text); }
+  section p { margin-bottom: 12px; color: #374151; }
+  section ul, section ol { margin: 0 0 12px 22px; color: #374151; }
+  section li { margin-bottom: 6px; }
+  section li::marker { color: var(--primary); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th {
+    background: #fdf0f5;
+    color: var(--primary-dark);
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--border);
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #fafafa; }
+
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 13px;
+    color: #be185d;
+  }
+  pre {
+    background: #1f2430;
+    color: #e5e7eb;
+    padding: 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  .note {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .note strong { color: #92400e; }
+  .tip {
+    background: #ecfdf5;
+    border-left: 4px solid #10b981;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .tip strong { color: #065f46; }
+
+  .btn {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 4px 6px 4px 0;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn.secondary { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn.secondary:hover { background: #fdf0f5; }
+
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li {
+    padding: 8px 0 8px 32px;
+    position: relative;
+    border-bottom: 1px dashed var(--border);
+  }
+  .checklist li::before {
+    content: "☐";
+    position: absolute;
+    left: 4px;
+    color: var(--primary);
+    font-size: 18px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 24px;
+  }
+
+  /* Mobile */
+  .menu-toggle { display: none; }
+  @media (max-width: 860px) {
+    .toc {
+      position: fixed;
+      left: 0; top: 60px;
+      transform: translateX(-100%);
+      transition: transform .25s;
+      z-index: 90;
+      box-shadow: 4px 0 16px rgba(0,0,0,.12);
+    }
+    .toc.open { transform: translateX(0); }
+    .menu-toggle {
+      display: inline-flex;
+      background: rgba(255,255,255,.2);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-right: 12px;
+    }
+    main { padding: 20px 16px 60px; }
+    section { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <button class="menu-toggle" onclick="document.querySelector('.toc').classList.toggle('open')">☰</button>
+    📘 Manual do Administrador
+    <span class="badge">Admin</span>
+  </div>
+  <nav>
+    <a href="manual-usuario.html">Manual do Usuário →</a>
+    <a href="/">← Voltar ao site</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <h3>Sumário</h3>
+    <input class="search" id="tocSearch" placeholder="🔍 Filtrar seção..." oninput="filterToc(this.value)">
+    <div id="tocLinks">
+      <a href="#acesso">1. Acessar o painel</a>
+      <a href="#menu">2. Menu lateral</a>
+      <a href="#apps">3. Criar um aplicativo</a>
+      <a href="#produtos">4. Produtos</a>
+      <a href="#modulos">5. Módulos e aulas</a>
+      <a href="#secoes-banners">6. Seções e Banners</a>
+      <a href="#conteudos">7. Blog, Comunidade, Quiz, WhatsApp</a>
+      <a href="#vendas">8. Vendas, Clientes, Suporte</a>
+      <a href="#publicar">9. Publicar e divulgar</a>
+      <a href="#tecnico">10. Configuração técnica</a>
+      <a href="#stripe">11. Stripe</a>
+      <a href="#problemas">12. Problemas comuns</a>
+      <a href="#checklist">13. Checklist go-live</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>Manual do Administrador</h1>
+      <p>Guia completo para gerenciar a plataforma: apps, produtos, aulas, vendas e configurações.</p>
+      <div class="meta">
+        <span>Acesso: /admin/login</span>
+        <span>Plataforma PéSaúde</span>
+        <span>Atualizado em dez/2026</span>
+      </div>
+    </div>
+
+    <section id="acesso">
+      <h2><span class="num">1</span> Acessar o painel</h2>
+      <ol>
+        <li>Abra <code>/admin/login</code> no site</li>
+        <li>Digite <strong>e-mail e senha</strong> e entre</li>
+        <li>Você cai no <strong>Painel (Dashboard)</strong></li>
+      </ol>
+      <div class="tip"><strong>Dica:</strong> a conta de admin é separada das contas dos alunos. Se precisar recuperar o acesso, use "Esqueci minha senha" ou peça um reset ao suporte técnico.</div>
+    </section>
+
+    <section id="menu">
+      <h2><span class="num">2</span> Menu lateral — o que cada item faz</h2>
+      <table>
+        <tr><th>Menu</th><th>Finalidade</th></tr>
+        <tr><td><strong>Meus Apps</strong></td><td>Lista seus aplicativos. Cria apps novos, publica/despublica (Deploy), copia o link para divulgar e acessa produtos e seções de cada app</td></tr>
+        <tr><td><strong>Produtos</strong></td><td>Lista <strong>todos os produtos de todos os apps</strong> numa tela só — editar, publicar, gerenciar módulos e excluir</td></tr>
+        <tr><td><strong>Banners</strong></td><td>Gerencia os banners de divulgação do topo da home (imagem + link + ativo/inativo)</td></tr>
+        <tr><td><strong>Blog</strong></td><td>Publica artigos visíveis na área do aluno</td></tr>
+        <tr><td><strong>Comunidade</strong></td><td>Gerencia publicações da comunidade</td></tr>
+        <tr><td><strong>Quiz</strong></td><td>Edita as perguntas do questionário inicial do aluno</td></tr>
+        <tr><td><strong>WhatsApp</strong></td><td>Configura o número de atendimento (DDI + DDD + número, sem espaços)</td></tr>
+        <tr><td><strong>Vendas</strong></td><td>Acompanha pagamentos e assinaturas</td></tr>
+        <tr><td><strong>Integrações</strong></td><td>Chaves e credenciais de serviços externos (Stripe etc.)</td></tr>
+        <tr><td><strong>Meus Clientes</strong></td><td>Lista de alunos cadastrados</td></tr>
+        <tr><td><strong>Suporte</strong></td><td>Mensagens/ajuda recebidas</td></tr>
+        <tr><td><strong>Configurações</strong></td><td>Ajustes gerais da conta</td></tr>
+      </table>
+    </section>
+
+    <section id="apps">
+      <h2><span class="num">3</span> Criar um aplicativo</h2>
+      <ol>
+        <li>No painel, clique em <strong>"Criar Novo App"</strong></li>
+        <li>O wizard tem <strong>6 etapas</strong>:
+          <ul>
+            <li><strong>Visual Login</strong> — logo, cor e fundo da tela de login</li>
+            <li><strong>Visual Home</strong> — visual da página inicial</li>
+            <li><strong>Dados Gerais</strong> — nome do app e tipo de login:
+              <ul>
+                <li><strong>Completo</strong> → E-mail + Senha (recomendado)</li>
+                <li><strong>Facilitado</strong> → Apenas e-mail</li>
+                <li><strong>Direto</strong> → Sem login</li>
+              </ul>
+            </li>
+            <li><strong>Produtos</strong> — o que será vendido (seção 4)</li>
+            <li><strong>Módulos</strong> — o conteúdo das aulas (seção 5)</li>
+            <li><strong>Integrações</strong> — Stripe e outros</li>
+          </ul>
+        </li>
+        <li>Salve. O app aparece com status <strong>Rascunho</strong></li>
+        <li>Clique em <strong>"Deploy"</strong> para publicar — só apps publicados aparecem para os alunos</li>
+        <li>Clique em <strong>"Link"</strong> para copiar o link e divulgar</li>
+      </ol>
+    </section>
+
+    <section id="produtos">
+      <h2><span class="num">4</span> Produtos</h2>
+      <p>Existem <strong>duas formas</strong> de gerenciar produtos:</p>
+      <ul>
+        <li><strong>Por app</strong>: card do app → botão <strong>"Produtos"</strong> → tela com ordenação por arrastar</li>
+        <li><strong>Visão geral</strong>: menu <strong>"Produtos"</strong> → todos os produtos de todos os apps</li>
+      </ul>
+
+      <h3>Criar um produto</h3>
+      <ol>
+        <li>Entre em <strong>Produtos</strong> → <strong>"Novo Produto"</strong></li>
+        <li>Preencha nome, preço, tipo de oferta, seção na home, regra de liberação, colunas, capa e logos</li>
+        <li>Para <strong>assinatura</strong>, marque "Produto Recorrente" e cole o <strong>ID do Preço do Stripe</strong> (<code>price_...</code>)</li>
+        <li>Salve</li>
+      </ol>
+
+      <div class="note"><strong>Atenção:</strong> o campo de preço aceita apenas <strong>ID de preço</strong> (<code>price_...</code>), nunca ID de produto (<code>prod_...</code>). Para assinatura, o preço no Stripe precisa ser <strong>recorrente</strong>.</div>
+
+      <h3>Produto gratuito / bônus</h3>
+      <p>Deixe o <strong>Preço vazio ou 0</strong> → o produto fica <strong>sem cadeado para todos</strong> (não precisa de compra nem Stripe).</p>
+
+      <h3>Publicar / despublicar</h3>
+      <p>Use o <strong>ícone de olho</strong> no card do produto. Rascunho não aparece para o aluno.</p>
+    </section>
+
+    <section id="modulos">
+      <h2><span class="num">5</span> Módulos e aulas (o conteúdo)</h2>
+      <ol>
+        <li>No produto → botão <strong>"Módulos"</strong> (ícone de camadas)</li>
+        <li>Crie um <strong>módulo</strong> (ex.: "Módulo 1 — Introdução")</li>
+        <li>O conteúdo pode ficar no módulo ou dentro das aulas:
+          <ul>
+            <li><strong>Vídeo</strong> (MP4 ou HLS <code>.m3u8</code>) → o aluno assiste e baixa</li>
+            <li><strong>Vídeo hospedado</strong> (tipo <code>vturb</code>, ex.: Gumlet) → também toca e baixa</li>
+            <li><strong>Áudio</strong> → ouve e baixa; aceita <strong>URL externa</strong> (JukeHost, VPS etc.)</li>
+            <li><strong>PDF / arquivo</strong> → abre e baixa (botão "Baixar PDF")</li>
+          </ul>
+        </li>
+        <li>Publique módulos e aulas com o <strong>ícone de olho</strong> — senão o aluno vê "disponibilizado em breve"</li>
+      </ol>
+      <div class="note"><strong>Importante:</strong> se um arquivo for apagado do servidor, o aluno vê erro <code>NoSuchKey</code>. Nesse caso, <strong>reenvie o arquivo</strong> (editar → anexar de novo → salvar).</div>
+    </section>
+
+    <section id="secoes-banners">
+      <h2><span class="num">6</span> Seções e Banners</h2>
+      <ul>
+        <li><strong>Seções</strong> (<code>/admin/app/{appId}/sections</code>): organizam como os produtos aparecem na home (vitrines)</li>
+        <li><strong>Banners</strong> (<code>/admin/banners</code>): imagem + link de destino, escolha o app e ative/desative. Aparecem no topo da home</li>
+      </ul>
+    </section>
+
+    <section id="conteudos">
+      <h2><span class="num">7</span> Blog, Comunidade, Quiz, WhatsApp</h2>
+      <ul>
+        <li><strong>Blog</strong> (<code>/admin/blog</code>): artigos visíveis na área do aluno</li>
+        <li><strong>Comunidade</strong> (<code>/admin/community</code>): publicações da comunidade</li>
+        <li><strong>Quiz</strong> (<code>/admin/quiz</code>): perguntas do questionário inicial</li>
+        <li><strong>WhatsApp</strong> (<code>/admin/whatsapp</code>): número de atendimento (DDI + DDD + número, sem espaços)</li>
+      </ul>
+    </section>
+
+    <section id="vendas">
+      <h2><span class="num">8</span> Vendas, Clientes, Suporte, Configurações</h2>
+      <ul>
+        <li><strong>Vendas</strong> (<code>/admin/sales</code>): pagamentos e assinaturas</li>
+        <li><strong>Meus Clientes</strong> (<code>/admin/clients</code>): alunos cadastrados — requer migration RLS aplicada (seção 10)</li>
+        <li><strong>Suporte</strong> (<code>/admin/support</code>): mensagens recebidas</li>
+        <li><strong>Configurações</strong> (<code>/admin/settings</code>): ajustes gerais da conta</li>
+      </ul>
+    </section>
+
+    <section id="publicar">
+      <h2><span class="num">9</span> Publicar e divulgar</h2>
+      <ol>
+        <li>Termine de criar app, produtos, módulos e banners</li>
+        <li>No Dashboard, clique em <strong>"Deploy"</strong> no app → status <strong>Publicado</strong></li>
+        <li>Copie o <strong>"Link"</strong> e compartilhe (WhatsApp, Instagram etc.)</li>
+        <li>O fluxo do aluno: <strong>quiz → criar conta → comprar → acessar aulas</strong></li>
+      </ol>
+    </section>
+
+    <section id="tecnico">
+      <h2><span class="num">10</span> Configuração técnica (fazer UMA vez)</h2>
+      <ol>
+        <li><strong>E-mail de verificação (Supabase)</strong> — painel do projeto → <strong>Authentication</strong>:
+          <ul>
+            <li>"Confirm email" <strong>ATIVADO</strong></li>
+            <li>Em <strong>URL Configuration</strong>, preencha <strong>Site URL</strong> e <strong>Redirect URLs</strong> com o endereço publicado</li>
+          </ul>
+        </li>
+        <li><strong>Permissão para listar clientes (RLS)</strong> — SQL Editor:
+          <pre><code>supabase/migrations/20260728180620_allow_app_owners_view_all_clients.sql</code></pre>
+        </li>
+        <li><strong>Mesclar clientes duplicados</strong> — SQL Editor:
+          <pre><code>supabase/migrations/20260908090000_merge_duplicate_clients.sql</code></pre>
+          <p>Se um aluno comprar e depois perder o acesso ao refazer login, existem registros duplicados — rode este SQL.</p>
+        </li>
+        <li><strong>ReCAPTCHA</strong> (opcional): chaves do Google na seção <strong>Auth</strong> do Supabase</li>
+      </ol>
+    </section>
+
+    <section id="stripe">
+      <h2><span class="num">11</span> Stripe (configuração)</h2>
+      <ol>
+        <li>Crie conta em <a href="https://stripe.com" target="_blank">stripe.com</a></li>
+        <li>Modo teste: chaves <code>sk_test_</code>/<code>pk_test_</code>; produção: <code>sk_live_</code>/<code>pk_live_</code></li>
+        <li>A <strong>Secret Key</strong> fica no Supabase: <code>supabase secrets set STRIPE_SECRET_KEY=sk_...</code></li>
+        <li><strong>Webhook</strong>:
+          <ul>
+            <li>Endpoint: <code>https://ygimcsqxykbyrtnpygss.supabase.co/functions/v1/stripe-webhook</code></li>
+            <li>Eventos: <code>checkout.session.completed</code>, <code>invoice.payment_succeeded</code>, <code>customer.subscription.updated</code>, <code>customer.subscription.deleted</code></li>
+            <li>Segredo: <code>STRIPE_WEBHOOK_SECRET</code> no Supabase</li>
+          </ul>
+        </li>
+      </ol>
+      <div class="note"><strong>Go-live:</strong> troque para <code>sk_live_...</code>, use preços ao vivo e crie um <strong>novo endpoint de webhook no modo Live</strong>, atualizando <code>STRIPE_WEBHOOK_SECRET</code>. Cartão de teste <code>4242 4242 4242 4242</code> só funciona em modo teste.</div>
+    </section>
+
+    <section id="problemas">
+      <h2><span class="num">12</span> Problemas comuns (administrador)</h2>
+      <table>
+        <tr><th>Problema</th><th>Causa</th><th>Solução</th></tr>
+        <tr><td>Produto/aula mostra "disponibilizado em breve"</td><td>Módulos/aulas em Rascunho</td><td>Produto → Módulos → ícone de olho para publicar</td></tr>
+        <tr><td>Produto sem cadeado mas volta pra Home</td><td>Verificação de compra</td><td>Recarregue; se persistir, reporte</td></tr>
+        <tr><td>Download de PDF → <code>NoSuchKey</code> (404)</td><td>Arquivo apagado do storage</td><td>Reenviar o arquivo no módulo/aula</td></tr>
+        <tr><td>PDF não renderiza</td><td>Arquivo quebrado</td><td>Reenviar o arquivo</td></tr>
+        <tr><td>Vídeo não toca</td><td>Tipo/link não reconhecido</td><td>Conferir link e tipo (<code>vturb</code>/<code>.m3u8</code>)</td></tr>
+        <tr><td>Menu não abre nada</td><td>Versão antiga em cache</td><td>Ctrl+F5 ou acesse o site atualizado</td></tr>
+        <tr><td>Tela branca ao editar produto</td><td>Bug já corrigido</td><td>Atualize a página; se ocorrer, reporte</td></tr>
+      </table>
+    </section>
+
+    <section id="checklist">
+      <h2><span class="num">13</span> Checklist de lançamento (go-live)</h2>
+      <ul class="checklist">
+        <li>Painel do admin funcionando (<code>/admin/login</code>)</li>
+        <li>App criado, <strong>publicado</strong> (Deploy) e com <strong>link</strong> copiado</li>
+        <li>Produto criado com <strong>preço do Stripe</strong> correto (<code>price_...</code>)</li>
+        <li>Módulos e aulas <strong>publicados</strong> com conteúdo (vídeo/áudio/PDF)</li>
+        <li>Stripe em <strong>modo live</strong> com <code>sk_live_...</code> + webhook configurado</li>
+        <li>Supabase: <strong>Confirm email</strong> ativado + <strong>URL Configuration</strong> preenchida</li>
+        <li>Migration RLS aplicada no <strong>SQL Editor</strong> (clientes no painel)</li>
+        <li>Migration de clientes duplicados aplicada</li>
+        <li>Teste E2E: criar conta → verificar e-mail → <strong>comprar</strong> → abrir e baixar aula → sair e entrar de novo</li>
+      </ul>
+    </section>
+
+    <footer>PéSaúde — Manual do Administrador · <a href="manual-usuario.html">Ver manual do usuário</a></footer>
+  </main>
+</div>
+
+<script>
+  // Scrollspy no sumário
+  const links = document.querySelectorAll('#tocLinks a');
+  const sections = [...links].map(a => document.querySelector(a.getAttribute('href')));
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`#tocLinks a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-80px 0px -70% 0px' });
+  sections.forEach(s => s && observer.observe(s));
+
+  // Filtro do sumário
+  function filterToc(q) {
+    q = q.toLowerCase();
+    links.forEach(l => {
+      l.style.display = l.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

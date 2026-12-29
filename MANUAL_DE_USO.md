@@ -4,8 +4,8 @@ A plataforma tem **dois perfis de acesso**, cada um com seu manual:
 
 | Perfil | Quem é | Onde acessa | Manual |
 |---|---|---|---|
-| **Administrador** (dono do negócio) | Você | `/admin/login` | [MANUAL_ADMIN.md](MANUAL_ADMIN.md) |
-| **Aluno** (cliente final) | Seu público | site principal `/` e `/login` | [MANUAL_USUARIO.md](MANUAL_USUARIO.md) |
+| **Administrador** (dono do negócio) | Você | `/admin/login` | [MANUAL_ADMIN.md](MANUAL_ADMIN.md) · [HTML interativo](public/manual-admin.html) |
+| **Aluno** (cliente final) | Seu público | site principal `/` e `/login` | [MANUAL_USUARIO.md](MANUAL_USUARIO.md) · [HTML interativo](public/manual-usuario.html) |
 
 ---
 
