@@ -44,6 +44,8 @@ interface Product {
   created_at: string;
   column_count: number;
   price: number | null;
+  old_price: number | null;
+  promo_badge: string | null;
   release_type: string;
   release_value: string | null;
   hidden_name: boolean;

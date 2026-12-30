@@ -444,7 +444,9 @@ export type Database = {
           logo_unlocked_url: string | null
           name: string
           offer_type: string
+          old_price: number | null
           price: number | null
+          promo_badge: string | null
           recurring: boolean
           redirect_to_sales: boolean
           release_type: string
@@ -470,7 +472,9 @@ export type Database = {
           logo_unlocked_url?: string | null
           name: string
           offer_type?: string
+          old_price?: number | null
           price?: number | null
+          promo_badge?: string | null
           recurring?: boolean
           redirect_to_sales?: boolean
           release_type?: string
@@ -496,7 +500,9 @@ export type Database = {
           logo_unlocked_url?: string | null
           name?: string
           offer_type?: string
+          old_price?: number | null
           price?: number | null
+          promo_badge?: string | null
           recurring?: boolean
           redirect_to_sales?: boolean
           release_type?: string

@@ -42,6 +42,18 @@ const integrations: IntegrationDef[] = [
     ],
   },
   {
+    name: "Mercado Pago",
+    slug: "mercadopago",
+    description: "Pagamento único via Pix, cartão e boleto nos seus apps",
+    icon: CreditCard,
+    color: "#009EE3",
+    url: "https://www.mercadopago.com.br/developers",
+    fields: [
+      { key: "mp_access_token", label: "Access Token (produção ou teste)", placeholder: "APP_USR-..." },
+      { key: "mp_webhook_secret", label: "Webhook Secret (assinatura)", placeholder: "Opcional — gerado no painel do MP" },
+    ],
+  },
+  {
     name: "WhatsApp (Evolution API)",
     slug: "whatsapp",
     description: "Envio de mensagens via WhatsApp Business API",

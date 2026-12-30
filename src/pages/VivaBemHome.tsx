@@ -22,6 +22,8 @@ interface Product {
   offer_type: string;
   section_id: string | null;
   price: number | null;
+  old_price?: number | null;
+  promo_badge?: string | null;
   recurring?: boolean;
 }
 
@@ -56,7 +58,13 @@ const PurchaseModal = ({
 }) => {
   if (!product) return null;
   const isRecurring = product.recurring === true;
-  const priceFormatted = product.price ? `R$ ${product.price.toFixed(2).replace(".", ",")}` : "R$ 27,90";
+  const fmt = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`;
+  const priceFormatted = product.price ? fmt(product.price) : "R$ 27,90";
+  const oldPriceFormatted = product.old_price && product.old_price > (product.price ?? 0) ? fmt(product.old_price) : null;
+  const hasPromo = !!product.promo_badge || !!oldPriceFormatted;
+  const discountPct = oldPriceFormatted && product.price
+    ? Math.round((1 - product.price / (product.old_price ?? product.price)) * 100)
+    : 0;
   return (
     <AnimatePresence>
       {open && (
@@ -85,11 +93,31 @@ const PurchaseModal = ({
               <div className="mx-auto w-12 h-12 rounded-2xl bg-yellow-500/20 flex items-center justify-center mb-3">
                 <Lock className="h-5 w-5 text-yellow-600" />
               </div>
+              {product.promo_badge && (
+                <span className="inline-block mb-2 rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white uppercase tracking-wide">
+                  {product.promo_badge}
+                </span>
+              )}
               <h3 className="text-lg font-bold text-foreground">{product.name}</h3>
-              <p className="text-sm text-muted-foreground mt-1">
+              <div className="mt-1 flex items-center justify-center gap-2">
+                {oldPriceFormatted && (
+                  <span className="text-sm text-muted-foreground line-through">{oldPriceFormatted}</span>
+                )}
+                <span className={`font-extrabold ${oldPriceFormatted ? "text-xl text-primary" : "text-lg text-foreground"}`}>
+                  {isRecurring ? `${priceFormatted}/mês` : priceFormatted}
+                </span>
+                {discountPct > 0 && (
+                  <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">
+                    -{discountPct}%
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground mt-2">
                 {isRecurring
                   ? `Acesso completo por ${priceFormatted}/mês`
-                  : `Libere este conteúdo por ${priceFormatted} (pagamento único)`}
+                  : hasPromo
+                    ? "Pagamento único — libere este conteúdo para sempre"
+                    : `Libere este conteúdo por ${priceFormatted} (pagamento único)`}
               </p>
             </div>
             <button
@@ -100,7 +128,7 @@ const PurchaseModal = ({
               {loading ? "Aguarde..." : isRecurring ? `Assinar por ${priceFormatted}/mês` : `Comprar por ${priceFormatted}`}
             </button>
             <p className="text-[11px] text-muted-foreground text-center mt-3">
-              Você será redirecionado para o pagamento seguro do Stripe.
+              Pagamento seguro — Pix, cartão ou boleto.
             </p>
           </motion.div>
         </motion.div>
@@ -180,9 +208,20 @@ const VivaBemHome = () => {
     }
     setCheckoutLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
+      // Pagamento único vai pelo Mercado Pago (Pix/cartão/boleto); assinatura segue no Stripe
+      const product = products.find((p) => p.id === productId);
+      const fnName = product?.recurring ? "create-checkout" : "mp-create-checkout";
+      let { data, error } = await supabase.functions.invoke(fnName, {
         body: { productId, clientId: client.id, baseUrl: window.location.origin },
       });
+      // Fallback: se o MP não estiver configurado, tenta Stripe
+      if ((!error && !data?.url) || error) {
+        const fallback = await supabase.functions.invoke("create-checkout", {
+          body: { productId, clientId: client.id, baseUrl: window.location.origin },
+        });
+        data = fallback.data;
+        error = fallback.error;
+      }
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       if (data?.url) window.location.href = data.url;
@@ -208,7 +247,7 @@ const VivaBemHome = () => {
       const [prodRes, secRes, purchRes, bannerRes] = await Promise.all([
         supabase
           .from("products")
-          .select("id, name, description, cover_url, offer_type, section_id, price, recurring")
+          .select("id, name, description, cover_url, offer_type, section_id, price, old_price, promo_badge, recurring")
           .eq("app_id", app.id)
           .eq("is_published", true)
           .order("sort_order"),

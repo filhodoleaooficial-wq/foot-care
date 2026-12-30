@@ -27,6 +27,8 @@ interface Product {
   cover_url: string | null;
   app_id: string;
   user_id: string;
+  old_price: number | null;
+  promo_badge: string | null;
   logo_unlocked_url: string | null;
   apps?: { name: string } | null;
 }

@@ -34,6 +34,8 @@ const releaseTypes = [
 const ProductModal = ({ open, onOpenChange, appId, userId, onProductCreated, existingProduct }: ProductModalProps) => {
   const [name, setName] = useState(existingProduct?.name || "");
   const [price, setPrice] = useState(existingProduct?.price?.toString() || "");
+  const [oldPrice, setOldPrice] = useState(existingProduct?.old_price?.toString() || "");
+  const [promoBadge, setPromoBadge] = useState(existingProduct?.promo_badge || "");
   const [hiddenName, setHiddenName] = useState(existingProduct?.hidden_name || false);
   const [releaseType, setReleaseType] = useState(existingProduct?.release_type || "immediate");
   const [releaseValue, setReleaseValue] = useState(existingProduct?.release_value || "");
@@ -61,6 +63,8 @@ const ProductModal = ({ open, onOpenChange, appId, userId, onProductCreated, exi
     if (existingProduct) {
       setName(existingProduct.name || "");
       setPrice(existingProduct.price?.toString() || "");
+      setOldPrice(existingProduct.old_price?.toString() || "");
+      setPromoBadge(existingProduct.promo_badge || "");
       setHiddenName(existingProduct.hidden_name || false);
       setReleaseType(existingProduct.release_type || "immediate");
       setReleaseValue(existingProduct.release_value || "");
@@ -79,6 +83,8 @@ const ProductModal = ({ open, onOpenChange, appId, userId, onProductCreated, exi
     } else {
       setName("");
       setPrice("");
+      setOldPrice("");
+      setPromoBadge("");
       setHiddenName(false);
       setRecurring(false);
       setStripePriceId("");
@@ -135,6 +141,8 @@ const ProductModal = ({ open, onOpenChange, appId, userId, onProductCreated, exi
         user_id: userId,
         name: name.trim(),
         price: price ? parseFloat(price) : null,
+        old_price: oldPrice ? parseFloat(oldPrice) : null,
+        promo_badge: promoBadge.trim() || null,
         hidden_name: hiddenName,
         release_type: releaseType,
         release_value: releaseValue || null,
@@ -198,6 +206,30 @@ const ProductModal = ({ open, onOpenChange, appId, userId, onProductCreated, exi
               placeholder="0 = Gratuito"
             />
             <p className="text-xs text-muted-foreground">Deixe vazio ou 0 para conteúdo gratuito.</p>
+          </div>
+
+          {/* Promoção */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Preço antigo (R$)</Label>
+              <Input
+                type="number"
+                step="0.01"
+                min="0"
+                value={oldPrice}
+                onChange={(e) => setOldPrice(e.target.value)}
+                placeholder="Ex: 49.90"
+              />
+              <p className="text-xs text-muted-foreground">Exibido riscado quando houver promoção.</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Selo da promoção</Label>
+              <Input
+                value={promoBadge}
+                onChange={(e) => setPromoBadge(e.target.value)}
+                placeholder="Ex: Promoção de Ano Novo"
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-between">
